@@ -41,7 +41,7 @@ from src.method_a_seqrules import mining as MIN  # noqa: E402
 from src.method_a_seqrules.run import token_seqs, build_library, score_learned  # noqa: E402
 from src.method_b_trustnet import trustnet as T  # noqa: E402
 from src.method_b_trustnet import rule_validation as RV  # noqa: E402
-from scripts.dataset.build_token_streams import load as load_tokens  # noqa: E402
+from dds.beh.tokens import load as load_tokens  # noqa: E402
 from sklearn.metrics import roc_auc_score, recall_score
 
 METHOD = "method_b_trustnet"

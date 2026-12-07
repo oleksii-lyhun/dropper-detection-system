@@ -32,7 +32,7 @@ from src.common import operating_point as OP, progress as P  # noqa: E402
 from src.common import results_io as RIO, stats as ST  # noqa: E402
 from src.method_a_seqrules import mining as MIN  # noqa: E402
 from src.method_a_seqrules.selection import greedy_select  # noqa: E402
-from scripts.dataset.build_token_streams import load as load_tokens  # noqa: E402
+from dds.beh.tokens import load as load_tokens  # noqa: E402
 from src.common import snapshot as SNAP  # noqa: E402
 
 METHOD = "method_a_seqrules"

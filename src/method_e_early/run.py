@@ -45,7 +45,7 @@ from src.method_e_early.controls import (  # noqa: E402
     random_ordered_subsequence,
     shuffled_prefix,
 )
-from scripts.dataset.build_token_streams import load as load_tokens  # noqa: E402
+from dds.beh.tokens import load as load_tokens  # noqa: E402
 
 METHOD = "method_e_early"
 BUDGETS = [16, 32, 64, 128, 256]          # §6 grid, frozen

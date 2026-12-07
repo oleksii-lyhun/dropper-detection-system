@@ -41,7 +41,7 @@ if REPO_ROOT not in sys.path:
 from src.common import folds as F, operating_point as OP  # noqa: E402
 from src.common import progress as P, results_io as RIO  # noqa: E402
 from src.method_b_trustnet import run as BR, trustnet as T  # noqa: E402
-from scripts.dataset.build_token_streams import load as load_tokens  # noqa: E402
+from dds.beh.tokens import load as load_tokens  # noqa: E402
 
 METHOD = "method_b_trustnet"
 DECOY_MEDIAN_MAX = 15         # §3.4 C-B1

@@ -29,7 +29,7 @@ from src.common import folds as F, operating_point as OP, metrics as M  # noqa: 
 from src.common import progress as P, results_io as RIO, stats as ST  # noqa: E402
 from src.common import features as FE  # noqa: E402
 from src.method_d_repr.models import BiGRU, TokenGraphNet  # noqa: E402
-from scripts.dataset.build_token_streams import load as load_tokens  # noqa: E402
+from dds.beh.tokens import load as load_tokens  # noqa: E402
 
 METHOD = "method_d_repr"
 N_PRED = len(FE.PREDICATES)

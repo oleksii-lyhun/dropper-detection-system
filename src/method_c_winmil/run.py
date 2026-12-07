@@ -25,7 +25,7 @@ from src.common import snapshot as SNAP
 from src.common import folds as F, metrics as M, operating_point as OP  # noqa: E402
 from src.common import progress as P, results_io as RIO, stats as ST  # noqa: E402
 from src.method_c_winmil import winmil as W  # noqa: E402
-from scripts.dataset.build_token_streams import load as load_tokens  # noqa: E402
+from dds.beh.tokens import load as load_tokens  # noqa: E402
 
 METHOD = "method_c_winmil"
 

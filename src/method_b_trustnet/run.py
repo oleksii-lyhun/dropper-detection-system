@@ -26,7 +26,7 @@ from src.common import folds as F, metrics as M, operating_point as OP  # noqa: 
 from src.common import progress as P, results_io as RIO, stats as ST  # noqa: E402
 from src.method_b_trustnet import trustnet as T  # noqa: E402
 from src.method_b_trustnet import trustnet_s as TS  # noqa: E402
-from scripts.dataset.build_token_streams import load as load_tokens  # noqa: E402
+from dds.beh.tokens import load as load_tokens  # noqa: E402
 
 METHOD = "method_b_trustnet"
 N_NODES = 5

@@ -36,7 +36,7 @@ if REPO_ROOT not in sys.path:
 from src.common import folds as F, progress as P, results_io as RIO  # noqa: E402
 from src.common import stats as ST  # noqa: E402
 from src.method_c_winmil import run as R, winmil as W  # noqa: E402
-from scripts.dataset.build_token_streams import load as load_tokens  # noqa: E402
+from dds.beh.tokens import load as load_tokens  # noqa: E402
 
 METHOD = "method_c_winmil"
 CC3_LIMIT = 0.15          # §4.3
