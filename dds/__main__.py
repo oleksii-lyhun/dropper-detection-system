@@ -7,6 +7,7 @@
 from __future__ import annotations
 
 import argparse
+import contextlib
 import json
 import os
 import sys
@@ -17,6 +18,11 @@ if REPO_ROOT not in sys.path:
 
 from dds import __version__  # noqa: E402
 from dds.common import dump_json, load_artifact, read_labels, save_artifact  # noqa: E402
+
+
+def _progress_to_stderr():
+    """Рядки прогресу з коду методів ідуть у stderr; stdout лишається для JSON-відповіді."""
+    return contextlib.redirect_stdout(sys.stderr)
 
 
 def _tokens_and_labels(a):
@@ -57,6 +63,12 @@ def cmd_represent(a):
 
 
 def cmd_train(a):
+    with _progress_to_stderr():
+        info = _train(a)
+    print(dump_json(info, None))
+
+
+def _train(a):
     tok, labels = _tokens_and_labels(a)
     if a.what == "early":
         from dds.cls import train_early
@@ -85,10 +97,16 @@ def cmd_train(a):
                                   "compromised", "shard_sizes", "n_decoys")}
     save_artifact(m, a.out)
     info["out"] = a.out
-    print(dump_json(info, None))
+    return info
 
 
 def cmd_detect(a):
+    with _progress_to_stderr():
+        out = _detect(a)
+    print(dump_json(out, None))
+
+
+def _detect(a):
     import numpy as np
     from dds import mon
     from dds.beh import tokens as T
@@ -129,7 +147,7 @@ def cmd_detect(a):
             break
     if "decision" not in out:
         raise SystemExit("detect: задайте принаймні один артефакт (--early/--rules/--full/--nodes)")
-    print(dump_json(out, None))
+    return out
 
 
 def cmd_exchange(a):
@@ -137,9 +155,10 @@ def cmd_exchange(a):
     tok, labels = _tokens_and_labels(a)
     with open(a.received, encoding="utf-8") as fh:
         received = json.load(fh)
-    res = validate_received(received, tok, labels, kappa_b_min=a.kappa_b, kappa_m_min=a.kappa_m,
-                            delta_kappa=a.delta_kappa, alpha_kappa=a.alpha_kappa,
-                            min_benign=a.min_benign, min_other_malware=a.min_other_malware)
+    with _progress_to_stderr():
+        res = validate_received(received, tok, labels, kappa_b_min=a.kappa_b, kappa_m_min=a.kappa_m,
+                                delta_kappa=a.delta_kappa, alpha_kappa=a.alpha_kappa,
+                                min_benign=a.min_benign, min_other_malware=a.min_other_malware)
     print(dump_json(res, a.out))
 
 
