@@ -1,0 +1,10 @@
+numpy>=1.24
+scipy>=1.10
+pandas>=2.0
+scikit-learn>=1.3
+torch>=2.1              # графова модель і GAT-вузли (dropper_gat, method_b gat_node)
+torch-geometric>=2.5
+# optional:
+# pyzipper>=0.3         # читання AES-архівів MalwareBazaar для статичного опорного засобу
+# lief>=0.14            # структурні ознаки PE у static_features (нулі, якщо відсутній)
+# pytest>=8             # tests/

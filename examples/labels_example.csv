@@ -1,0 +1,3 @@
+sha256,label,family
+report_sample_a,dropper,example_family_a
+report_sample_b,benign,example_family_b

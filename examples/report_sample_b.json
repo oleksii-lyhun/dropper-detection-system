@@ -1,0 +1,25 @@
+{
+  "info": {"id": 1002, "version": "2.5", "category": "file"},
+  "target": {"file": {"name": "sample_b.exe"}},
+  "behavior": {
+    "processes": [
+      {"process_id": 4212, "parent_id": 2780, "process_name": "sample_b.exe", "calls": [
+        {"api": "LdrLoadDll", "category": "system", "arguments": [{"name": "FileName", "value": "user32.dll"}], "return": "0x00000000", "id": 0},
+        {"api": "LdrLoadDll", "category": "system", "arguments": [{"name": "FileName", "value": "gdi32.dll"}], "return": "0x00000000", "id": 1},
+        {"api": "NtOpenFile", "category": "filesystem", "arguments": [{"name": "FileName", "value": "C:\\Windows\\WindowsShell.Manifest"}], "return": "0x00000000", "id": 2},
+        {"api": "NtQueryAttributesFile", "category": "filesystem", "arguments": [{"name": "FileName", "value": "C:\\Windows\\System32\\uxtheme.dll"}], "return": "0x00000000", "id": 3},
+        {"api": "RegOpenKeyExW", "category": "registry", "arguments": [{"name": "FullName", "value": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\FontSubstitutes"}], "return": "0x00000000", "id": 4},
+        {"api": "RegQueryValueExW", "category": "registry", "arguments": [{"name": "ValueName", "value": "MS Shell Dlg"}], "return": "0x00000000", "id": 5},
+        {"api": "NtClose", "category": "system", "arguments": [{"name": "Handle", "value": "0x00000120"}], "return": "0x00000000", "id": 6},
+        {"api": "GetSystemMetrics", "category": "ui", "arguments": [{"name": "Index", "value": "0"}], "return": "1920", "id": 7},
+        {"api": "CreateWindowExW", "category": "ui", "arguments": [{"name": "ClassName", "value": "NotepadClass"}], "return": "0x0005032a", "id": 8},
+        {"api": "ShowWindow", "category": "ui", "arguments": [{"name": "WindowHandle", "value": "0x0005032a"}], "return": "0", "id": 9},
+        {"api": "GetMessageW", "category": "ui", "arguments": [], "return": "1", "id": 10},
+        {"api": "NtOpenFile", "category": "filesystem", "arguments": [{"name": "FileName", "value": "C:\\Users\\user\\Documents\\notes.txt"}], "return": "0x00000000", "id": 11},
+        {"api": "NtReadFile", "category": "filesystem", "arguments": [{"name": "FileHandle", "value": "0x00000134"}], "return": "0x00000000", "id": 12},
+        {"api": "NtClose", "category": "system", "arguments": [{"name": "Handle", "value": "0x00000134"}], "return": "0x00000000", "id": 13},
+        {"api": "NtTerminateProcess", "category": "process", "arguments": [{"name": "ProcessHandle", "value": "0xffffffff"}], "return": "0x00000000", "id": 14}
+      ]}
+    ]
+  }
+}
