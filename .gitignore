@@ -6,3 +6,4 @@ runs/
 docs/repair/
 .pytest_cache/
 .idea/
+!models/*.pkl.gz

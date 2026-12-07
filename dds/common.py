@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import datetime as _dt
+import gzip
 import json
 import os
 import pickle
@@ -47,13 +48,18 @@ def labelled_streams(tok: dict, labels: pd.DataFrame):
 
 
 def save_artifact(obj: dict, path: str) -> None:
+    """Зберегти артефакт (модель, бібліотеку, стан вузлів) як стиснутий pickle."""
     os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
-    with open(path, "wb") as fh:
+    opener = gzip.open if path.endswith(".gz") else open
+    with opener(path, "wb") as fh:
         pickle.dump(obj, fh, protocol=5)
 
 
 def load_artifact(path: str) -> dict:
     with open(path, "rb") as fh:
+        magic = fh.read(2)
+    opener = gzip.open if magic == b"\x1f\x8b" else open
+    with opener(path, "rb") as fh:
         return pickle.load(fh)
 
 
