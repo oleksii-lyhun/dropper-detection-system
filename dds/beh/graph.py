@@ -13,7 +13,8 @@ import pickle
 import time
 from multiprocessing import Pool
 
-from dropper_gat.graphs import build_vocab, sample_to_graph, make_pyg_dataset, load_samples  # noqa: F401
+from dropper_gat.graphs import (build_vocab, sample_to_graph, make_pyg_dataset,  # noqa: F401
+                                load_samples, _graph_parts)
 from dropper_gat.parse_reports import parse_report
 
 
@@ -25,22 +26,38 @@ def sample_from_report(path: str, label: str = "unknown", family: str = "unknown
             "processes": procs, "trace_len": sum(len(p) for p in procs)}
 
 
+def compact(sample: dict) -> dict:
+    """Зразок без сирих записів викликів: лише готовий граф і множина імен викликів.
+
+    ``sample_to_graph`` і ``build_vocab`` читають ``_fi_graph`` та ``_fi_apis``, тому
+    навчання графової моделі не потребує самих послідовностей; для корпусу в
+    тисячі програм це зменшує обсяг даних на два порядки.
+    """
+    apis = {c["api"] for proc in sample["processes"] for c in proc}
+    return {"sha256": sample["sha256"], "label": sample["label"], "family": sample["family"],
+            "first_seen": sample.get("first_seen", ""), "trace_len": sample["trace_len"],
+            "_fi_graph": _graph_parts(sample), "_fi_apis": apis}
+
+
 def _one(args):
     path, label, family = args
     try:
-        return sample_from_report(path, label, family)
+        return compact(sample_from_report(path, label, family))
     except Exception as e:  # noqa: BLE001
         return {"sha256": os.path.basename(path)[:-5], "error": f"{type(e).__name__}: {e}"}
 
 
 def build_samples(report_dirs, labels, out_pkl: str, jobs: int = 4, min_trace: int = 1,
                   quiet: bool = False) -> list:
-    """Зразки для графової моделі лише для розмічених програм (labels: sha256, label, family)."""
+    """Стислі зразки (граф + імена викликів) лише для розмічених програм (labels: sha256, label, family)."""
     from dds.beh.tokens import list_reports
     lab = {r.sha256: (r.label, getattr(r, "family", "unknown") or "unknown")
            for r in labels.itertuples(index=False)}
-    files = [(f, *lab[os.path.basename(f)[:-5]]) for f in list_reports(report_dirs)
-             if os.path.basename(f)[:-5] in lab]
+    files, seen = [], set()
+    for f in list_reports(report_dirs):            # той самий sha у кількох каталогах — один раз
+        sha = os.path.basename(f)[:-5]
+        if sha in lab and sha not in seen:
+            seen.add(sha); files.append((f, *lab[sha]))
     if not quiet:
         print(f"[graphs] {len(files)} labelled reports, {jobs} workers", flush=True)
     t0 = time.time()
