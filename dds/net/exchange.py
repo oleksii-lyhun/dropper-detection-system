@@ -48,7 +48,12 @@ def aggregate(nodes, X) -> tuple[np.ndarray, np.ndarray]:
 def simulate_nodes(tok, labels, n_nodes=N_NODES, scenario="random", k_comp=0,
                    alpha_eta=0.05, n_decoys=40, target_fpr=OP.TARGET_FPR_TOTAL,
                    seed=0) -> dict:
-    """Навчити вузли, оновити довіру за контрольними програмами, відкалібрувати поріг."""
+    """Навчити вузли, оновити довіру за прихованими контрольними програмами, відкалібрувати поріг.
+
+    Контрольні програми (``n_decoys``, не більше десятої частини навчальних даних)
+    відокремлюють від навчальної частини до поділу на частки; поріг об'єднаної
+    оцінки калібрують на налаштувальній частині без спільних груп з навчальною.
+    """
     shas, y, orig, fam = labelled_streams(tok, labels)
     fam_map = dict(zip(shas, fam))
     X = build_features(tok, shas)
@@ -58,6 +63,13 @@ def simulate_nodes(tok, labels, n_nodes=N_NODES, scenario="random", k_comp=0,
     val = np.array([by[s] for s in val_sha])
     rng = np.random.default_rng(seed)
     families = np.asarray(fam)
+    # приховані контрольні програми відокремлюють від навчальної частини ДО поділу
+    # на частки: вузли їх не бачать під час навчання, а їхні групи споріднених
+    # реалізацій можуть траплятися у частках (інакше у сценарії family жоден
+    # вузол не отримав би жодного контролю і довіра лишалась би апріорною)
+    n_decoys = min(int(n_decoys), max(1, len(fit) // 10))
+    decoys = rng.choice(fit, size=n_decoys, replace=False)
+    fit = np.setdiff1d(fit, decoys)
     shards = T.make_shards(fit, families, n_nodes, scenario, rng)
     nodes = [T.Node(i, sh, {families[j] for j in sh}, alpha_eta=alpha_eta)
              for i, sh in enumerate(shards)]
@@ -66,7 +78,6 @@ def simulate_nodes(tok, labels, n_nodes=N_NODES, scenario="random", k_comp=0,
     comp = rng.choice(n_nodes, size=k_comp, replace=False) if k_comp else []
     for c in comp:
         nodes[int(c)].compromised = True
-    decoys = rng.choice(val, size=min(len(val), n_decoys), replace=False)
     # раунд: оновлення довіри за контрольними програмами, відсторонення, оцінки на val
     vsc, _unk, taus = T.run_round(nodes, X, y, families, val, decoys, scenario)
     thr = float(OP.threshold_at_fpr(np.where(np.isnan(vsc), 0.0, vsc), orig[val], target_fpr))
